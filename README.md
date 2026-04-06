@@ -14,6 +14,24 @@ Arduino library that lets devices self-describe to a [Jeltz](https://github.com/
 
 After discovery, commands use the same simple text protocol: the gateway sends `READ_TEMP\n`, your device responds `22.5\n`.
 
+## Installation
+
+### PlatformIO (recommended)
+
+Add to your `platformio.ini`:
+
+```ini
+lib_deps =
+    bblanchon/ArduinoJson@^7.0.0
+    https://github.com/heath0xFF/jeltz-arduino.git
+```
+
+### Arduino IDE
+
+1. Install **ArduinoJson** from the Library Manager (Sketch > Include Library > Manage Libraries, search "ArduinoJson")
+2. Download this repo as a ZIP (Code > Download ZIP)
+3. Add it: Sketch > Include Library > Add .ZIP Library
+
 ## Quick start
 
 ```cpp
@@ -57,13 +75,16 @@ void loop() {
 }
 ```
 
-Flash this to an ESP32, plug it into your gateway, and:
+Flash this to an ESP32 and plug it into your gateway. You can test the protocol right away with any serial monitor — send `JELTZ_DESCRIBE` and you'll see the JSON capability description. Send `PING` and you'll get `PONG`. Send `READ_TEMP` and you'll get a temperature reading.
+
+Gateway-side auto-discovery (`--probe` flag) is coming soon:
 
 ```bash
+# Coming soon
 jeltz start -p profiles --probe /dev/ttyUSB0
 ```
 
-The gateway discovers your device, generates MCP tools (`dht22_sensor.get_temperature`, `dht22_sensor.get_humidity`), and any connected LLM can read your sensor.
+In the meantime, you can use a [TOML profile](https://github.com/heath0xFF/jeltz/blob/main/docs/writing-profiles.md) on the gateway side — the commands are identical either way.
 
 ## API
 
