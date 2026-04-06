@@ -1,0 +1,15 @@
+i need you to go to jeltz-arduino and run `entire enable`
+
+---
+
+yep commit both repos
+
+---
+
+lemme get you the creds. i'll make the repo in github real quick 
+
+git remote add origin git@github.com:heath0xFF/jeltz-arduino.git
+
+---
+
+yep do it
