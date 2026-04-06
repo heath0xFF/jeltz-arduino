@@ -1,0 +1,23 @@
+{
+  "name": "Jeltz",
+  "version": "0.1.0",
+  "description": "Self-describing MCP device library for Arduino. Lets devices describe their capabilities to a Jeltz gateway over serial.",
+  "keywords": "mcp, iot, sensor, serial, self-describing, gateway",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/heath0xFF/jeltz-arduino.git"
+  },
+  "authors": [
+    {
+      "name": "heath0xFF",
+      "url": "https://github.com/heath0xFF"
+    }
+  ],
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/heath0xFF/jeltz-arduino",
+  "frameworks": ["arduino"],
+  "platforms": ["espressif32", "raspberrypi", "atmelavr", "atmelmegaavr"],
+  "dependencies": {
+    "bblanchon/ArduinoJson": "^7.0.0"
+  }
+}
