@@ -1,6 +1,6 @@
 {
   "name": "Jeltz",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Self-describing MCP device library for Arduino. Lets devices describe their capabilities to a Jeltz gateway over serial.",
   "keywords": "mcp, iot, sensor, serial, self-describing, gateway",
   "repository": {

@@ -26,6 +26,14 @@
 #define JELTZ_PROTOCOL_VERSION 1
 #define JELTZ_DESCRIBE_CMD "JELTZ_DESCRIBE"
 
+enum JeltzDefaultType : uint8_t {
+    JELTZ_DEFAULT_NONE = 0,
+    JELTZ_DEFAULT_INT,
+    JELTZ_DEFAULT_FLOAT,
+    JELTZ_DEFAULT_STR,
+    JELTZ_DEFAULT_BOOL,
+};
+
 struct JeltzParam {
     const char* name;
     const char* type;       // "int", "float", "str", "bool"
@@ -33,6 +41,14 @@ struct JeltzParam {
     float minVal;
     float maxVal;
     bool hasRange;
+    bool required;          // defaults to true; set false via .required(false) or .defaultValue(...)
+    JeltzDefaultType defaultType;
+    union {
+        long defaultInt;
+        float defaultFloat;
+        const char* defaultStr;
+        bool defaultBool;
+    };
 };
 
 struct JeltzReturns {
@@ -72,6 +88,65 @@ public:
             p.minVal = minVal;
             p.maxVal = maxVal;
             p.hasRange = (minVal != 0 || maxVal != 0);
+            p.required = true;
+            p.defaultType = JELTZ_DEFAULT_NONE;
+            p.defaultInt = 0;
+        }
+        return *this;
+    }
+
+    /**
+     * Mark the most recently added param as optional (or required again).
+     * Call immediately after .param(). No-op if no params have been added.
+     */
+    ToolBuilder& required(bool isRequired = true) {
+        if (_tool->paramCount > 0) {
+            _tool->params[_tool->paramCount - 1].required = isRequired;
+        }
+        return *this;
+    }
+
+    /**
+     * Set a default value for the most recently added param. Setting a
+     * default implicitly marks the param as optional. Overloaded for
+     * int, float, string, and bool.
+     */
+    ToolBuilder& defaultValue(long value) {
+        JeltzParam* p = _lastParam();
+        if (p) {
+            p->defaultType = JELTZ_DEFAULT_INT;
+            p->defaultInt = value;
+            p->required = false;
+        }
+        return *this;
+    }
+
+    ToolBuilder& defaultValue(double value) {
+        JeltzParam* p = _lastParam();
+        if (p) {
+            p->defaultType = JELTZ_DEFAULT_FLOAT;
+            p->defaultFloat = static_cast<float>(value);
+            p->required = false;
+        }
+        return *this;
+    }
+
+    ToolBuilder& defaultValue(const char* value) {
+        JeltzParam* p = _lastParam();
+        if (p) {
+            p->defaultType = JELTZ_DEFAULT_STR;
+            p->defaultStr = value;
+            p->required = false;
+        }
+        return *this;
+    }
+
+    ToolBuilder& defaultValue(bool value) {
+        JeltzParam* p = _lastParam();
+        if (p) {
+            p->defaultType = JELTZ_DEFAULT_BOOL;
+            p->defaultBool = value;
+            p->required = false;
         }
         return *this;
     }
@@ -85,6 +160,11 @@ public:
 
 private:
     JeltzTool* _tool;
+
+    JeltzParam* _lastParam() {
+        if (_tool->paramCount == 0) return nullptr;
+        return &_tool->params[_tool->paramCount - 1];
+    }
 };
 
 class Jeltz {
@@ -246,6 +326,28 @@ private:
                     if (p.hasRange) {
                         paramObj["min"] = p.minVal;
                         paramObj["max"] = p.maxVal;
+                    }
+                    // Omit `required` when true (the gateway default) to keep
+                    // payloads small. The gateway also auto-flips required to
+                    // false when a default is set, so this stays consistent.
+                    if (!p.required) {
+                        paramObj["required"] = false;
+                    }
+                    switch (p.defaultType) {
+                        case JELTZ_DEFAULT_INT:
+                            paramObj["default"] = p.defaultInt;
+                            break;
+                        case JELTZ_DEFAULT_FLOAT:
+                            paramObj["default"] = p.defaultFloat;
+                            break;
+                        case JELTZ_DEFAULT_STR:
+                            paramObj["default"] = p.defaultStr;
+                            break;
+                        case JELTZ_DEFAULT_BOOL:
+                            paramObj["default"] = p.defaultBool;
+                            break;
+                        case JELTZ_DEFAULT_NONE:
+                            break;
                     }
                 }
             }

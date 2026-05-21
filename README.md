@@ -123,6 +123,23 @@ When the LLM calls `read_channel(channel=2)`, your device receives `READ 2\n`.
 
 Add a parameter to a tool. `type` is one of: `"int"`, `"float"`, `"str"`, `"bool"`. `min`/`max` are optional bounds for numeric types.
 
+### `.required(bool)` and `.defaultValue(value)`
+
+Mark the most recently added parameter as optional, or give it a default value. Both apply to the last `.param()` call, so chain them immediately after.
+
+```cpp
+babel.tool("read", "Read a channel with optional mode")
+     .command("READ {channel} {mode}")
+     .param("channel", "int", "ADC channel", 0, 3)
+     .param("mode", "str", "Read mode")
+     .defaultValue("raw")               // mode defaults to "raw" if omitted
+     .param("retries", "int", "Retry count")
+     .required(false)                   // retries is optional, no default
+     .returns("float", "volts");
+```
+
+`.defaultValue(...)` implicitly marks the param as optional. Overloaded for `long`, `double`, `const char*`, and `bool`.
+
 ### `.returns(type, unit)`
 
 Declare the return type and optional unit. `unit` helps the LLM interpret the value (`"celsius"`, `"percent"`, `"psi"`, `"mm/s"`, etc.).
